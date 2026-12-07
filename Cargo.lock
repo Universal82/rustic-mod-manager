@@ -3,9 +3,17 @@
 version = 4
 
 [[package]]
+name = "fomod_module"
+version = "0.1.0"
+
+[[package]]
 name = "instance_module"
 version = "0.1.0"
 
 [[package]]
 name = "nexus_api"
+version = "0.1.0"
+
+[[package]]
+name = "tests"
 version = "0.1.0"

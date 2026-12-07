@@ -1,3 +1,3 @@
 [workspace]
 resolver = "3"
-members = ["instance_module","nexus_api"]
+members = ["fomod_module","instance_module","nexus_api", "tests"]
