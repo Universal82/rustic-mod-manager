@@ -1,6 +1,10 @@
 use std::{collections::HashMap, default, io::Write, ops::Index, path::PathBuf, slice::Iter};
 
+use log::{error, info, log};
 use serde::Serialize;
+
+use interactions::steam::Appids;
+use interactions::helpers::absolve_home_paths;
 
 pub const APPLICATION_DATA_DIR: &str = "~/.rsmm";
 
@@ -62,23 +66,14 @@ impl<'life> Instances {
     }
 }
 
-pub fn absolve_home_paths(v: &str) -> String {
-    if v.chars().collect::<Vec<char>>()[0] == '~' {
-        if let Some(home) = std::env::home_dir() {
-            (String::from(home.to_str().unwrap()) + v.split_at(1).1).to_owned()
-        } else {
-            v.to_string()
-        }
-    } else {
-        v.to_string()
-    }
-}
-
 fn mkdir_many(dirs: Vec<&str>) {
     dirs
         .iter()
-        .map(|v|{absolve_home_paths(v)})
-        .for_each(|v|{std::fs::create_dir_all(v);}); 
+        .map(|v|{interactions::helpers::absolve_home_paths(v)})
+        .for_each(|v|{
+            info!("Making directory {v}");
+            let _ = std::fs::create_dir_all(v);
+        }); 
 }
 
 pub fn ensure_data_dir_init() {
@@ -94,9 +89,24 @@ pub fn ensure_data_dir_init() {
     let dummy_config = crate::app::Config {
         ..Default::default()
     };
+    // No config? Make one with default parameters, there's probably a cleaner way to do this tbh
     let path = absolve_home_paths("~/.rsmm/config.json");
-    std::fs::File::create(&path);
+    let _ = std::fs::File::create(&path);
     let mut file = std::fs::OpenOptions::new().write(true).append(false).open(path).unwrap();
     let dummy_string = serde_json::to_string_pretty(&dummy_config).unwrap();
-    file.write_all(dummy_string.as_bytes());
+    let _ = file.write_all(dummy_string.as_bytes());
 }
+
+/// Ensure the game dir is prepared for instantiation and modding
+pub fn ensure_game_dir_init(app: Appids) {
+    let dir = interactions::steam::find_game(app.into());
+    match dir {
+        Some(v) => {
+            info!("Found game {app} at path {v}");
+        },
+        None => {
+            error!("That game is not installed!");
+        }
+    };
+}
+

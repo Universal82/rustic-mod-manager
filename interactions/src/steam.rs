@@ -3,17 +3,27 @@ use std::{path::Path, vec};
 static KNOWN_LIBRARIES_LOCATIONS: [&'static str; 1] =
     ["~/.local/share/Steam/steamapps/libraryfolders.vdf"];
 
-/// simply takes a file path beginning with a tilde (~) and qualifies it to one that can be read by std::fs
-fn qualify_file_path(path: &str) -> String {
-    let mut val = std::env::home_dir()
-        .expect("Expected to be able to get user's home directory")
-        .to_str()
-        .expect("Expected to be able to convert PathBuf to str")
-        .to_string();
-    if path.contains('~') {
-        val.push_str(path[1..path.len()].as_ref());
+/// just a collection of supported appids for if I impliment modding for anything that isn't skyrim
+#[derive(Clone, Copy)]
+pub enum Appids {
+    SkyrimSE,
+}
+
+// the implementation for conversion between the enum and it's appid counterpart
+impl Into<i32> for Appids {
+    fn into(self) -> i32 {
+        match self {
+            Self::SkyrimSE => 489830,
+        }
     }
-    val
+}
+
+impl std::fmt::Display for Appids {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SkyrimSE => write!(f, "Skyrim Special Edition")
+        }
+    }
 }
 
 /// gets the install directory of the app given via it's steam appid
@@ -22,7 +32,7 @@ pub fn find_game(appid: i32) -> Option<String> {
     let library = {
         let mut library = None;
         for lib in KNOWN_LIBRARIES_LOCATIONS {
-            let lib = qualify_file_path(lib);
+            let lib = crate::helpers::absolve_home_paths(lib);
             if std::fs::exists(&lib)
                 .expect("Expected to be able to read known library location paths")
             {

@@ -1,22 +1,9 @@
 use std::env::args;
 
+use interactions::steam::Appids;
+
 mod app;
 mod instance;
-
-/// just a collection of supported appids for if I impliment modding for anything that isn't skyrim
-#[allow(unused)]
-enum Appids {
-    SkyrimSE,
-}
-
-// the implementation for conversion between the enum and it's appid counterpart
-impl Into<i32> for Appids {
-    fn into(self) -> i32 {
-        match self {
-            Self::SkyrimSE => 489830,
-        }
-    }
-}
 
 #[tokio::main]
 async fn main() -> Result<(), i8> {

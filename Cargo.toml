@@ -12,3 +12,4 @@ sevenz-rust2 = "0.20.1"
 tokio = { version = "1.49.0", features = ["macros", "rt", "rt-multi-thread"] }
 style = { version = "0.1.0", path = "style" }
 interactions = { version = "0.1.0", path = "interactions" }
+log = "0.4.33"

@@ -16,6 +16,7 @@ use iced::{Fill, Padding, Renderer, Subscription, Theme};
 use serde::Deserializer;
 
 use crate::instance::{self, Instances};
+use interactions::helpers::absolve_home_paths;
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub enum ModSource {
@@ -119,11 +120,11 @@ impl Config {
     pub fn from_disk() -> Self {
         let mut binding = std::fs::OpenOptions::new();
         let file = binding.read(true).write(false);
-        let mut file = match file.open(instance::absolve_home_paths("~/.rsmm/config.json")) {
+        let mut file = match file.open(absolve_home_paths("~/.rsmm/config.json")) {
             Ok(v) => v,
             Err(_) => {
                 instance::ensure_data_dir_init();
-                file.open(instance::absolve_home_paths("~/.rsmm/config.json")).unwrap()
+                file.open(absolve_home_paths("~/.rsmm/config.json")).unwrap()
             },
         };
         let mut text_conf = String::new();
@@ -146,7 +147,7 @@ pub struct ModManager {
     pub text_entries: Vec<String>,
     pub text_editors: Vec<text_editor::Content>,
     pub mods: Vec<GameMod>,
-    pub config: Config, // Everything in here will get saved to a config file and restored on
+    pub config: Config, // Everything in here will get saved to a config file and restored on startup
     pub instances: instance::Instances,
 }
 
@@ -185,7 +186,13 @@ impl ModManager {
                 // println!("Changing view_state to {s:#?}");
                 match s {
                     // (Re)load instances on opening of instances page
-                    ViewState::Instances(..) => self.instances = Instances::from_disk(),
+                    ViewState::Instances(..) => {
+                        self.instances = Instances::from_disk();
+
+                        // Set selected instance to the one on file
+                        // Handle no selected instance defaulting logic too
+                        //self.update(Message::SelectInstance());
+                    },
                     _ => {}
                 }
                 self.view_state = s;
@@ -263,6 +270,7 @@ impl ModManager {
                 ViewState::Settings => {
                     column![
                         row![
+                            "Settings Menu"
                             //button().
                         ]
                     ].height(Fill)
